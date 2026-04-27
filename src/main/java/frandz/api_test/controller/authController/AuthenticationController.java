@@ -21,6 +21,7 @@ import static frandz.api_test.constant.SecurityConstant.APP_BASE_URL;
 @AllArgsConstructor
 @RestController
 @RequestMapping(value ="/api/v1/auth/")
+@CrossOrigin(origins = "http://localhost:4200")
 public class AuthenticationController {
 
     private final AuthService authService;
@@ -53,4 +54,11 @@ public class AuthenticationController {
     public ResponseEntity<?> logoutUser() {
         return ResponseEntity.ok(this.authService.logoutUser());
     }
+
+    /*
+    @PostMapping("/me")
+    public ResponseEntity<?> me(){
+        return ResponseEntity.ok(this.authService.me());
+    }
+     */
 }

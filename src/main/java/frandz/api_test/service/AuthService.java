@@ -1,6 +1,7 @@
 package frandz.api_test.service;
 
 import frandz.api_test.config.JwtService;
+import frandz.api_test.dto.CurrentUserResponse;
 import frandz.api_test.exception.*;
 import frandz.api_test.model.RefreshToken;
 import frandz.api_test.model.User;
@@ -8,7 +9,6 @@ import frandz.api_test.model.VerificationToken;
 import frandz.api_test.repository.UserRepository;
 import frandz.api_test.repository.VerificationTokenRepository;
 import frandz.api_test.requests.LoginRequest;
-import frandz.api_test.requests.RegisterRequest;
 import frandz.api_test.requests.SignupRequest;
 import frandz.api_test.requests.TokenRefreshRequest;
 import frandz.api_test.responses.AuthenticationResponse;
@@ -17,17 +17,16 @@ import frandz.api_test.responses.MessageResponse;
 import frandz.api_test.responses.TokenRefreshResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import java.sql.Ref;
+
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
@@ -128,7 +127,7 @@ public class AuthService extends ExceptionHandling {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(new JwtResponse(token, refreshToken.getToken(), userDetails.getId(),
-                userDetails.getUsername(), userDetails.getEmail(), roles));
+                userDetails.getUsername(), userDetails.getEmail(), roles, userDetails));
     }
 
     public ResponseEntity<?> refreshtoken(TokenRefreshRequest request) {
@@ -152,4 +151,26 @@ public class AuthService extends ExceptionHandling {
         return ResponseEntity.ok(new MessageResponse("Log out successful!"));
     }
 
+    public Object me() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof User user) {
+            CurrentUserResponse response = new CurrentUserResponse(
+                    user.getId(),
+                    user.getEmail(),
+                    user.getUsername(),
+                    user.getAuthorities(),
+                    user.getAvatar(),
+                    user.getCreatedAt(),
+                    user.getUpdatedAt(),
+                    user.getEnable()
+            );
+            return ResponseEntity.ok(response);
+        }
+        return SecurityContextHolder.getContext().getAuthentication();
+    }
 }

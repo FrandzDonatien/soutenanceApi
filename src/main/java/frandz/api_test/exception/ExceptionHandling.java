@@ -2,6 +2,7 @@ package frandz.api_test.exception;
 
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import frandz.api_test.domain.HttpResponse;
+import frandz.api_test.responses.HttpResponseModel;
 import jakarta.persistence.NoResultException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,8 +96,18 @@ public class ExceptionHandling {
         LOGGER.error(exception.getMessage());
         return createHttpResponse(HttpStatus.INTERNAL_SERVER_ERROR, ERROR_PROCESSING_FILE);
     }
+
+    @ExceptionHandler(BrandAlreadyExistsException.class)
+    public ResponseEntity<HttpResponseModel<Objects>> brandAlreadyExistsException(BrandAlreadyExistsException ex){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(new HttpResponseModel<>(409, ex.getMessage(), null));
+    }
+
     private ResponseEntity<HttpResponse> createHttpResponse(HttpStatus httpStatus, String message){
         HttpResponse httpResponse = new HttpResponse(httpStatus.value(), httpStatus,httpStatus.getReasonPhrase().toUpperCase(), message.toUpperCase());
         return new ResponseEntity<>(httpResponse, httpStatus);
     }
+
+
 }

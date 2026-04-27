@@ -4,6 +4,7 @@ package frandz.api_test.config;
 import frandz.api_test.constant.SecurityConstant;
 import frandz.api_test.domain.JwtAccessDeniedHandler;
 import frandz.api_test.entry.JwtAuthorizationEntryPoint;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,6 +16,11 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -30,6 +36,9 @@ public class SecurityConfiguration {
         http
                 .csrf(
                         AbstractHttpConfigurer::disable
+                )
+                .cors(
+                        c -> c.configurationSource(new CustomCorsConfiguration())
                 )
                 .authorizeHttpRequests(
                         authorize -> authorize
@@ -48,5 +57,16 @@ public class SecurityConfiguration {
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticateFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();
+    }
+
+    public class CustomCorsConfiguration implements CorsConfigurationSource {
+        @Override
+        public CorsConfiguration getCorsConfiguration(HttpServletRequest request) {
+            CorsConfiguration config = new CorsConfiguration();
+            config.setAllowedOrigins(List.of("http://localhost:8080", "http://localhost:4200/"));
+            config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+            config.setAllowedHeaders(List.of("*"));
+            return config;
+        }
     }
 }
